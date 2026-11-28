@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Stable packaging of the unchanged v0.3 runtime and importable Studio test; no schema or API changes.
+- Added focused exact-integer, replay-window, restore and closed-profile regressions on Lua and Luau.
+- GitHub release publication gated on passing CI and exact source/model hashes.
+
 ## 0.3
 
 - Permanent profile caps and optional trusted cap policy on restore.

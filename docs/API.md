@@ -1,4 +1,4 @@
-# API reference — v0.3
+# API reference — v1.0.0 (compatible with v0.3)
 
 ## Create a profile
 

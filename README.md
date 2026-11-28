@@ -2,9 +2,11 @@
 
 [![Tests](https://github.com/UniversoGalactico/TransactionManagerRoblox/actions/workflows/regression.yml/badge.svg)](https://github.com/UniversoGalactico/TransactionManagerRoblox/actions/workflows/regression.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Version: 0.3](https://img.shields.io/badge/version-0.3-blue)
+![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-blue) · [Releases](https://github.com/UniversoGalactico/TransactionManagerRoblox/releases)
 
 Atomic transactions for Roblox currencies, inventories and rewards. **One ModuleScript. No dependencies.**
+
+**1.0.0:** same runtime implementation and Studio test as v0.3; no API or checkpoint schema changes. The official release is published automatically only after the exact source and model pass the expanded regression workflow. [Previous successful CI](https://github.com/UniversoGalactico/TransactionManagerRoblox/actions/runs/46090455154).
 
 [Español](docs/GUIA.es.md) · [Full API](docs/API.md) · [Testing](tests/README.md)
 

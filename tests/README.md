@@ -3,6 +3,7 @@
 The public tests are standalone: they do not include or require the maintainer's private verifier.
 
 - `python3 tests/model.py`: check the importable Roblox model matches the source.
+- `lua5.4 tests/release_edges.lua` or `luau tests/release_edges.lua`: exact integer/revision limits, restored receipts, eviction, reuse and close.
 - `lua5.4 tests/studio_mock.lua`: exact smoke script with serial scheduler doubles, including non-Studio exit.
 - `python3 tests/full_oracle.py`: independent Python integer model, complete checkpoint comparisons.
 - `python3 tests/checkpoint_fuzz.py --profiles 32 --mutations 64 --seed 414131`: independent restore oracle with corrupted and coherent alternative records.

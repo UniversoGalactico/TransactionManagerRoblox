@@ -15,6 +15,7 @@ jobs:
         run: |
           python3 tests/model.py
           lua5.4 tests/studio_mock.lua
+          lua5.4 tests/release_edges.lua
           python3 tests/full_oracle.py
           python3 tests/checkpoint_fuzz.py --profiles 32 --mutations 64 --seed 414131
       - name: Install checksum-pinned Luau
@@ -30,7 +31,37 @@ jobs:
           "$RUNNER_TEMP/luau/luau-compile" tests/Smoke.server.lua > /dev/null
           for opt in 0 1 2; do
             "$RUNNER_TEMP/luau/luau" "-O$opt" tests/native_campaign.lua
+            "$RUNNER_TEMP/luau/luau" "-O$opt" tests/release_edges.lua
             python3 tests/native_studio.py "$RUNNER_TEMP/luau/luau" --optimization "$opt"
             python3 tests/full_oracle.py --luau "$RUNNER_TEMP/luau/luau" --optimization "$opt"
             python3 tests/checkpoint_fuzz.py --luau "$RUNNER_TEMP/luau/luau" --optimization "$opt" --profiles 32 --mutations 64 --seed 414131
           done
+
+  publish-v1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: transactionmanager-release-v1
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Publish exact audited implementation once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object TransactionManager.lua)" = "207c67d9d87d46255c4c00cc14e55976f129578d"
+          test "$(git hash-object TransactionManagerTest.rbxmx)" = "4e10ce9d0fd229ad6c053185c111f1b25b7daa25"
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.0.0 already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create v1.0.0 TransactionManager.lua TransactionManagerTest.rbxmx \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "TransactionManagerRoblox 1.0.0" --notes-file docs/RELEASE_1.0.0.md --latest
