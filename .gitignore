@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tests/.oracle-*/
+tests/.restore-fuzz-*/
+tests/.generated_*.lua

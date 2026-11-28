@@ -1,0 +1,36 @@
+name: Transaction regressions
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Portable regression and model checks
+        run: |
+          python3 tests/model.py
+          lua5.4 tests/studio_mock.lua
+          python3 tests/full_oracle.py
+          python3 tests/checkpoint_fuzz.py --profiles 32 --mutations 64 --seed 414131
+      - name: Install checksum-pinned Luau
+        run: |
+          curl --fail --location --retry 3 https://github.com/luau-lang/luau/releases/download/0.734/luau-ubuntu.zip -o "$RUNNER_TEMP/luau.zip"
+          echo "3e514385267c6606f1ff6824bd9d21708a5dd272ea91ab7355a2743b20d45d45  $RUNNER_TEMP/luau.zip" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/luau"
+          unzip -q "$RUNNER_TEMP/luau.zip" -d "$RUNNER_TEMP/luau"
+          chmod +x "$RUNNER_TEMP/luau/luau" "$RUNNER_TEMP/luau/luau-compile"
+      - name: Native Luau
+        run: |
+          "$RUNNER_TEMP/luau/luau-compile" TransactionManager.lua > /dev/null
+          "$RUNNER_TEMP/luau/luau-compile" tests/Smoke.server.lua > /dev/null
+          for opt in 0 1 2; do
+            "$RUNNER_TEMP/luau/luau" "-O$opt" tests/native_campaign.lua
+            python3 tests/native_studio.py "$RUNNER_TEMP/luau/luau" --optimization "$opt"
+            python3 tests/full_oracle.py --luau "$RUNNER_TEMP/luau/luau" --optimization "$opt"
+            python3 tests/checkpoint_fuzz.py --luau "$RUNNER_TEMP/luau/luau" --optimization "$opt" --profiles 32 --mutations 64 --seed 414131
+          done
